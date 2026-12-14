@@ -4,6 +4,7 @@ import {
   LogOut,
   Menu,
   Rocket,
+  ShieldCheck,
   SlidersHorizontal,
   UserCheck,
   X,
@@ -13,6 +14,7 @@ import { NAV_ITEMS } from '../data/solarContent';
 import {
   calculateProgressPercent,
   canAccessMediaSettings,
+  canAccessTeacherManagement,
   PageId,
 } from '../utils/astroLogic';
 import type { AuthUser } from './AuthModal';
@@ -23,6 +25,7 @@ interface NavbarProps {
   completedStages: PageId[];
   authUser: AuthUser | null;
   onOpenSettings: () => void;
+  onOpenTeacherManagement: () => void;
   onOpenLogin: () => void;
   onLogout: () => void;
 }
@@ -33,6 +36,7 @@ export function Navbar({
   completedStages,
   authUser,
   onOpenSettings,
+  onOpenTeacherManagement,
   onOpenLogin,
   onLogout,
 }: NavbarProps) {
@@ -42,7 +46,14 @@ export function Navbar({
     completedStages.length,
     totalTrackable
   );
-  const isGuru = canAccessMediaSettings(authUser?.role);
+  const isGuru = canAccessMediaSettings(authUser?.role, authUser?.approvalStatus);
+  const isAdminUtama = canAccessTeacherManagement(authUser?.role);
+  const roleLabel =
+    authUser?.role === 'admin_utama'
+      ? 'Admin Utama'
+      : authUser?.role === 'guru'
+      ? 'Guru'
+      : 'Siswa';
 
   const handleNavClick = (page: PageId) => {
     onNavigate(page);
@@ -106,6 +117,22 @@ export function Navbar({
               </span>
             </div>
 
+            {isAdminUtama && (
+              <button
+                type="button"
+                onClick={onOpenTeacherManagement}
+                aria-current={currentPage === 'manajemen-guru' ? 'page' : undefined}
+                className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold shadow-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[42px] ${
+                  currentPage === 'manajemen-guru'
+                    ? 'bg-amber-400 text-[#040714] shadow-amber-500/20'
+                    : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/45'
+                }`}
+              >
+                <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Manajemen Guru</span>
+              </button>
+            )}
+
             {isGuru && (
               <button
                 type="button"
@@ -126,12 +153,12 @@ export function Navbar({
               <div className="hidden sm:flex items-center gap-1.5 shrink-0">
                 <span
                   data-testid="auth-role-badge"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-[#040714]/90 border border-slate-700 text-xs font-semibold text-slate-200 max-w-[170px]"
-                  title={`${authUser.displayName} (${authUser.role === 'guru' ? 'Guru' : 'Siswa'})`}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-[#040714]/90 border border-slate-700 text-xs font-semibold text-slate-200 max-w-[190px]"
+                  title={`${authUser.displayName} (${roleLabel})`}
                 >
                   <UserCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
                   <span className="truncate">
-                    {authUser.displayName} ({authUser.role === 'guru' ? 'Guru' : 'Siswa'})
+                    {authUser.displayName} ({roleLabel})
                   </span>
                 </span>
                 <button
@@ -214,6 +241,20 @@ export function Navbar({
             })}
           </nav>
 
+          {isAdminUtama && (
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenTeacherManagement();
+              }}
+              className="w-full mt-2 flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-base font-semibold cursor-pointer min-h-[48px]"
+            >
+              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+              <span>Manajemen Pendaftaran Guru</span>
+            </button>
+          )}
+
           {isGuru && (
             <button
               type="button"
@@ -231,7 +272,7 @@ export function Navbar({
           {authUser ? (
             <div className="pt-2 flex items-center justify-between gap-2">
               <span className="text-sm text-slate-200 font-medium truncate">
-                {authUser.displayName} ({authUser.role === 'guru' ? 'Guru/Admin' : 'Siswa'})
+                {authUser.displayName} ({roleLabel})
               </span>
               <button
                 type="button"

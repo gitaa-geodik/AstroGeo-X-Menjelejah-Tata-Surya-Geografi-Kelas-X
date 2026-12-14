@@ -6,6 +6,7 @@ import { BerandaPage } from './components/BerandaPage';
 import { CosmicBackdrop } from './components/CosmicBackdrop';
 import { EvaluasiPage } from './components/EvaluasiPage';
 import { Footer } from './components/Footer';
+import { ManajemenGuruPage } from './components/ManajemenGuruPage';
 import { MateriPage } from './components/MateriPage';
 import { Navbar } from './components/Navbar';
 import { PengaturanLinkPage } from './components/PengaturanLinkPage';
@@ -14,6 +15,7 @@ import { SimulasiPage } from './components/SimulasiPage';
 import { VideoPage } from './components/VideoPage';
 import {
   canAccessMediaSettings,
+  canAccessTeacherManagement,
   DEFAULT_GENIALLY_URL,
   DEFAULT_MENTI_URL,
   DEFAULT_SCRATCH_URL,
@@ -70,6 +72,7 @@ export default function App() {
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [setupStatus, setSetupStatus] = useState<AuthSetupStatus>({
+    hasAdminUtama: true,
     hasGuruAccount: true,
     envPasscodeConfigured: false,
   });
@@ -104,12 +107,13 @@ export default function App() {
     });
   };
 
-  const isGuru = canAccessMediaSettings(authUser?.role);
+  const isGuru = canAccessMediaSettings(authUser?.role, authUser?.approvalStatus);
+  const isAdminUtama = canAccessTeacherManagement(authUser?.role);
 
   const notify = useCallback(
     (text: string, type: 'success' | 'error' | 'info' = 'info') => {
       const id = Date.now() + Math.random();
-      setToasts((prev) => [...prev, { id, text, type }]);
+      setToasts((prev) => [...prev.slice(-1), { id, text, type }]);
       setTimeout(() => {
         setToasts((prev) => prev.filter((t) => t.id !== id));
       }, 3200);
@@ -162,6 +166,7 @@ export default function App() {
       if (!res.ok) return;
       const data = (await res.json()) as AuthSetupStatus;
       setSetupStatus({
+        hasAdminUtama: Boolean(data.hasAdminUtama),
         hasGuruAccount: Boolean(data.hasGuruAccount),
         envPasscodeConfigured: Boolean(data.envPasscodeConfigured),
       });
@@ -200,6 +205,14 @@ export default function App() {
     handleNavigate('pengaturan-link');
   };
 
+  const handleOpenTeacherManagement = () => {
+    if (!isAdminUtama) {
+      notify('Anda tidak memiliki akses ke halaman ini', 'error');
+      return;
+    }
+    handleNavigate('manajemen-guru');
+  };
+
   const handleAuthSuccess = (token: string, user: AuthUser, message: string) => {
     setAuthToken(token);
     setAuthUser(user);
@@ -222,7 +235,7 @@ export default function App() {
         // ignore network error on logout
       }
     }
-    if (currentPage === 'pengaturan-link') {
+    if (currentPage === 'pengaturan-link' || currentPage === 'manajemen-guru') {
       handleNavigate('beranda');
     }
     notify('Anda telah keluar dari akun.', 'info');
@@ -385,6 +398,7 @@ export default function App() {
           completedStages={completedStages}
           authUser={authUser}
           onOpenSettings={handleOpenSettings}
+          onOpenTeacherManagement={handleOpenTeacherManagement}
           onOpenLogin={() => setAuthModalOpen(true)}
           onLogout={() => {
             void handleLogout();
@@ -477,6 +491,16 @@ export default function App() {
             onNotify={notify}
           />
         )}
+
+        {currentPage === 'manajemen-guru' && (
+          <ManajemenGuruPage
+            authUser={authUser}
+            authToken={authToken}
+            onNavigate={handleNavigate}
+            onOpenLogin={() => setAuthModalOpen(true)}
+            onNotify={notify}
+          />
+        )}
       </main>
 
       <Footer
@@ -484,6 +508,7 @@ export default function App() {
         reducedMotion={reducedMotion}
         onToggleReducedMotion={handleToggleReducedMotion}
         onOpenSettings={handleOpenSettings}
+        onOpenTeacherManagement={handleOpenTeacherManagement}
         onOpenLogin={() => setAuthModalOpen(true)}
       />
       </div>
@@ -502,22 +527,23 @@ export default function App() {
         setupStatus={setupStatus}
         onClose={() => setAuthModalOpen(false)}
         onAuthSuccess={handleAuthSuccess}
+        onNotify={notify}
       />
 
       {/* Toast Notifications */}
       <div
         aria-live="polite"
-        className="fixed top-20 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"
+        className="fixed top-20 left-4 sm:left-auto right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none sm:max-w-sm"
       >
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl backdrop-blur-md text-sm sm:text-base font-medium flex items-center gap-2.5 ${
+            className={`pointer-events-auto px-4 py-3 rounded-2xl border bg-slate-950 shadow-2xl text-sm sm:text-base font-medium flex items-center gap-2.5 ${
               t.type === 'success'
-                ? 'border-emerald-500/50 bg-[#090E24]/95 text-emerald-200'
+                ? 'border-emerald-400/60 text-emerald-100'
                 : t.type === 'error'
-                ? 'border-rose-500/50 bg-[#090E24]/95 text-rose-200'
-                : 'border-cyan-500/50 bg-[#090E24]/95 text-cyan-200'
+                ? 'border-rose-400/60 text-rose-100'
+                : 'border-cyan-400/60 text-cyan-100'
             }`}
           >
             {t.type === 'success' && (

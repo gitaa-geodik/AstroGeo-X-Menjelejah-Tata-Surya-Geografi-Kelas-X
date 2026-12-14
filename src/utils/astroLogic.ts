@@ -5,9 +5,11 @@ export type PageId =
   | 'materi'
   | 'simulasi'
   | 'evaluasi'
-  | 'pengaturan-link';
+  | 'pengaturan-link'
+  | 'manajemen-guru';
 
-export type UserRole = 'guru' | 'siswa';
+export type UserRole = 'admin_utama' | 'guru' | 'siswa';
+export type ApprovalStatus = 'pending' | 'approved' | 'rejected';
 
 export const DEFAULT_MENTI_URL = 'https://www.menti.com/alq6n3t7wtb5';
 export const DEFAULT_VIDEO_URL = 'https://youtu.be/libKVRa01L8?si=f2aEnCWPvFlN5LA-';
@@ -172,14 +174,28 @@ export function getQuizPredicate(score: number, maxScore: number): string {
   return 'Perlu Penguatan';
 }
 
-export function canAccessMediaSettings(role: UserRole | null | undefined): boolean {
-  return role === 'guru';
+export function canAccessMediaSettings(
+  role: UserRole | null | undefined,
+  approvalStatus?: ApprovalStatus | null
+): boolean {
+  if (role === 'admin_utama') return true;
+  if (role === 'guru') {
+    return approvalStatus === undefined || approvalStatus === null || approvalStatus === 'approved';
+  }
+  return false;
+}
+
+export function canAccessTeacherManagement(role: UserRole | null | undefined): boolean {
+  return role === 'admin_utama';
 }
 
 export function parseHashToPage(hash: string): PageId {
   const clean = hash.replace(/^#/, '').toLowerCase().trim();
   if (clean === 'pengaturan-link' || clean === 'settings' || clean === 'admin-links') {
     return 'pengaturan-link';
+  }
+  if (clean === 'manajemen-guru' || clean === 'admin-guru' || clean === 'teacher-approvals') {
+    return 'manajemen-guru';
   }
   const validPages: PageId[] = [
     'beranda',

@@ -53,7 +53,7 @@ export function PengaturanLinkPage({
   onReloadPublicLinks,
   onNotify,
 }: PengaturanLinkPageProps) {
-  const isGuru = canAccessMediaSettings(authUser?.role);
+  const isGuru = canAccessMediaSettings(authUser?.role, authUser?.approvalStatus);
 
   const [mentiInput, setMentiInput] = useState(links.mentiUrl);
   const [videoInput, setVideoInput] = useState(links.videoUrl);

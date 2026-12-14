@@ -13,7 +13,7 @@ import {
 import { HERO_IMAGE, NAV_ITEMS } from '../data/solarContent';
 import { PageId } from '../utils/astroLogic';
 
-type StudentPageId = Exclude<PageId, 'pengaturan-link'>;
+type StudentPageId = Exclude<PageId, 'pengaturan-link' | 'manajemen-guru'>;
 
 interface ExtraMediaLink {
   id: string;

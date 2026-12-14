@@ -1,19 +1,24 @@
 import crypto from 'node:crypto';
 
-export type ServerUserRole = 'guru' | 'siswa';
+export type ServerUserRole = 'admin_utama' | 'guru' | 'siswa';
+export type ApprovalStatus = 'pending' | 'approved' | 'rejected';
 
 export interface AuthActor {
   id: number;
   username: string;
   displayName: string;
+  email?: string | null;
   role: ServerUserRole;
+  approvalStatus: ApprovalStatus;
 }
 
 interface TokenPayload {
   sub: number;
   username: string;
   displayName: string;
+  email?: string | null;
   role: ServerUserRole;
+  approvalStatus: ApprovalStatus;
   jti: string;
   exp: number;
 }
@@ -65,7 +70,9 @@ export function issueSessionToken(actor: AuthActor): string {
     sub: actor.id,
     username: actor.username,
     displayName: actor.displayName,
+    email: actor.email ?? null,
     role: actor.role,
+    approvalStatus: actor.approvalStatus,
     jti: crypto.randomUUID(),
     exp: Date.now() + SESSION_TTL_MS,
   };
@@ -102,7 +109,10 @@ export function verifySessionToken(token: string | undefined | null): AuthActor 
       typeof payload.sub !== 'number' ||
       typeof payload.username !== 'string' ||
       typeof payload.displayName !== 'string' ||
-      (payload.role !== 'guru' && payload.role !== 'siswa') ||
+      (payload.role !== 'admin_utama' && payload.role !== 'guru' && payload.role !== 'siswa') ||
+      (payload.approvalStatus !== 'pending' &&
+        payload.approvalStatus !== 'approved' &&
+        payload.approvalStatus !== 'rejected') ||
       typeof payload.jti !== 'string' ||
       typeof payload.exp !== 'number'
     ) {
@@ -115,7 +125,9 @@ export function verifySessionToken(token: string | undefined | null): AuthActor 
       id: payload.sub,
       username: payload.username,
       displayName: payload.displayName,
+      email: typeof payload.email === 'string' ? payload.email : null,
       role: payload.role,
+      approvalStatus: payload.approvalStatus,
     };
   } catch {
     return null;
@@ -138,5 +150,11 @@ export function revokeSessionToken(token: string | undefined | null): void {
 }
 
 export function hasGuruAccess(actor: AuthActor | null | undefined): actor is AuthActor {
-  return Boolean(actor && actor.role === 'guru');
+  if (!actor) return false;
+  if (actor.role === 'admin_utama') return true;
+  return actor.role === 'guru' && actor.approvalStatus === 'approved';
+}
+
+export function hasAdminUtamaAccess(actor: AuthActor | null | undefined): actor is AuthActor {
+  return Boolean(actor && actor.role === 'admin_utama' && actor.approvalStatus === 'approved');
 }

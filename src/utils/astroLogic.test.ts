@@ -4,6 +4,7 @@ import {
   addUniqueItem,
   calculateProgressPercent,
   canAccessMediaSettings,
+  canAccessTeacherManagement,
   convertVideoToEmbedUrl,
   evaluateQuizAnswer,
   extractUrlFromInput,
@@ -73,18 +74,27 @@ test('quiz evaluation scores accurately and assigns predicate', () => {
   assert.equal(getQuizPredicate(200, 500), 'Perlu Penguatan');
 });
 
-test('parseHashToPage maps valid hashes including settings route and falls back to beranda', () => {
+test('parseHashToPage maps valid hashes including settings and admin teacher management routes', () => {
   assert.equal(parseHashToPage('#materi'), 'materi');
   assert.equal(parseHashToPage('#SIMULASI'), 'simulasi');
   assert.equal(parseHashToPage('#pengaturan-link'), 'pengaturan-link');
   assert.equal(parseHashToPage('#settings'), 'pengaturan-link');
+  assert.equal(parseHashToPage('#manajemen-guru'), 'manajemen-guru');
+  assert.equal(parseHashToPage('#admin-guru'), 'manajemen-guru');
   assert.equal(parseHashToPage('#unknown'), 'beranda');
 });
 
-test('canAccessMediaSettings grants access strictly to guru role only', () => {
-  assert.equal(canAccessMediaSettings('guru'), true);
+test('access helpers enforce approvalStatus for guru and restrict teacher management to admin_utama', () => {
+  assert.equal(canAccessMediaSettings('admin_utama'), true);
+  assert.equal(canAccessMediaSettings('guru', 'approved'), true);
+  assert.equal(canAccessMediaSettings('guru', 'pending'), false);
+  assert.equal(canAccessMediaSettings('guru', 'rejected'), false);
   assert.equal(canAccessMediaSettings('siswa'), false);
   assert.equal(canAccessMediaSettings(null), false);
-  assert.equal(canAccessMediaSettings(undefined), false);
+
+  assert.equal(canAccessTeacherManagement('admin_utama'), true);
+  assert.equal(canAccessTeacherManagement('guru'), false);
+  assert.equal(canAccessTeacherManagement('siswa'), false);
+  assert.equal(canAccessTeacherManagement(null), false);
 });
 

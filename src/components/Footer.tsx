@@ -1,5 +1,8 @@
-import { LogIn, SlidersHorizontal, Sparkles } from 'lucide-react';
-import { canAccessMediaSettings } from '../utils/astroLogic';
+import { LogIn, ShieldCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
+import {
+  canAccessMediaSettings,
+  canAccessTeacherManagement,
+} from '../utils/astroLogic';
 import type { AuthUser } from './AuthModal';
 
 interface FooterProps {
@@ -7,6 +10,7 @@ interface FooterProps {
   reducedMotion: boolean;
   onToggleReducedMotion: () => void;
   onOpenSettings: () => void;
+  onOpenTeacherManagement: () => void;
   onOpenLogin: () => void;
 }
 
@@ -15,9 +19,11 @@ export function Footer({
   reducedMotion,
   onToggleReducedMotion,
   onOpenSettings,
+  onOpenTeacherManagement,
   onOpenLogin,
 }: FooterProps) {
-  const isGuru = canAccessMediaSettings(authUser?.role);
+  const isGuru = canAccessMediaSettings(authUser?.role, authUser?.approvalStatus);
+  const isAdminUtama = canAccessTeacherManagement(authUser?.role);
 
   return (
     <footer className="relative z-10 border-t border-slate-800/80 bg-[#040714]/90 backdrop-blur-md py-8 mt-14">
@@ -44,6 +50,17 @@ export function Footer({
             <span>{reducedMotion ? 'Animasi Tenang (Aktif)' : 'Kurangi Animasi'}</span>
           </button>
 
+          {isAdminUtama && (
+            <button
+              type="button"
+              onClick={onOpenTeacherManagement}
+              className="inline-flex items-center gap-2 text-sm sm:text-[15px] text-amber-300 hover:text-amber-200 font-semibold cursor-pointer min-h-[44px]"
+            >
+              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+              <span>Manajemen Pendaftaran Guru</span>
+            </button>
+          )}
+
           {isGuru ? (
             <button
               type="button"
@@ -60,7 +77,7 @@ export function Footer({
               className="inline-flex items-center gap-2 text-sm sm:text-[15px] text-slate-300 hover:text-cyan-300 font-semibold cursor-pointer min-h-[44px]"
             >
               <LogIn className="w-4 h-4" aria-hidden="true" />
-              <span>Masuk Akun Guru / Siswa</span>
+              <span>Masuk / Daftar Akun</span>
             </button>
           ) : (
             <span className="text-sm text-slate-400">

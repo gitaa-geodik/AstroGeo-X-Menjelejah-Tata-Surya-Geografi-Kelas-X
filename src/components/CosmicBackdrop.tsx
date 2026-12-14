@@ -161,7 +161,9 @@ export function CosmicBackdrop({ currentPage, reducedMotion }: CosmicBackdropPro
   }, [reducedMotion]);
 
   const isCalmFocusPage =
-    currentPage === 'evaluasi' || currentPage === 'pengaturan-link';
+    currentPage === 'evaluasi' ||
+    currentPage === 'pengaturan-link' ||
+    currentPage === 'manajemen-guru';
 
   return (
     <div
@@ -404,7 +406,9 @@ export function CosmicBackdrop({ currentPage, reducedMotion }: CosmicBackdropPro
           </>
         )}
 
-        {(currentPage === 'evaluasi' || currentPage === 'pengaturan-link') && (
+        {(currentPage === 'evaluasi' ||
+          currentPage === 'pengaturan-link' ||
+          currentPage === 'manajemen-guru') && (
           <>
             {/* Quiet, understated outer accents so quiz questions & answers keep full clarity */}
             <div className="animate-drift-b hidden md:block absolute top-24 -right-10 w-40 opacity-35">
