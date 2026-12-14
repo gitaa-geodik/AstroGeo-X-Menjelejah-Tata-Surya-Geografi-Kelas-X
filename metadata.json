@@ -1,0 +1,6 @@
+{
+  "name": "ASTRO GEO X — Eksplorasi Tata Surya Kelas X",
+  "description": "Media pembelajaran geografi interaktif Kelas X (Fase E) tentang dinamika Tata Surya, teori pembentukan, karakteristik planet, serta rotasi dan revolusi Bumi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

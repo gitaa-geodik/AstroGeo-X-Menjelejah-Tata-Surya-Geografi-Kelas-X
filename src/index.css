@@ -1,0 +1,227 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --color-space-950: #040714;
+  --color-space-900: #090E24;
+  --color-space-800: #111936;
+  --color-space-700: #1B264F;
+  --color-cosmic-purple: #6D28D9;
+  --color-cosmic-indigo: #4F46E5;
+  --color-cosmic-cyan: #06B6D4;
+  --color-cosmic-gold: #F59E0B;
+}
+
+html,
+body {
+  background-color: #030612;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 15% 10%, rgba(79, 70, 229, 0.22), transparent 60%),
+    radial-gradient(ellipse 75% 60% at 85% 20%, rgba(109, 40, 217, 0.2), transparent 62%),
+    radial-gradient(ellipse 70% 50% at 50% 95%, rgba(6, 182, 212, 0.14), transparent 65%),
+    linear-gradient(180deg, #030612 0%, #070B1E 45%, #0D1030 78%, #040714 100%);
+  color: #f8fafc;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+.starfield {
+  background-color: #030612;
+  background-image:
+    radial-gradient(1.2px 1.2px at 20px 30px, rgba(255, 255, 255, 0.9), rgba(0, 0, 0, 0)),
+    radial-gradient(1.8px 1.8px at 90px 40px, rgba(56, 189, 248, 0.85), rgba(0, 0, 0, 0)),
+    radial-gradient(1.2px 1.2px at 160px 120px, rgba(251, 191, 36, 0.75), rgba(0, 0, 0, 0)),
+    radial-gradient(1.6px 1.6px at 230px 80px, rgba(255, 255, 255, 0.85), rgba(0, 0, 0, 0)),
+    radial-gradient(1.3px 1.3px at 310px 190px, rgba(167, 139, 250, 0.8), rgba(0, 0, 0, 0));
+  background-repeat: repeat;
+  background-size: 360px 260px;
+}
+
+.glass-card {
+  background: rgba(11, 16, 40, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+/* Seamless blending for NASA-style black-void raster astronomy images */
+.celestial-blend {
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(circle at center, #000 44%, rgba(0, 0, 0, 0.65) 60%, transparent 76%);
+  mask-image: radial-gradient(circle at center, #000 44%, rgba(0, 0, 0, 0.65) 60%, transparent 76%);
+}
+
+.celestial-blend-wide {
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 46%, rgba(0, 0, 0, 0.68) 64%, transparent 80%);
+  mask-image: radial-gradient(ellipse at center, #000 46%, rgba(0, 0, 0, 0.68) 64%, transparent 80%);
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0px);
+  }
+  50% {
+    transform: translate3d(0px, -10px, 0px);
+  }
+}
+
+@keyframes cosmicDriftA {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0px) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(8px, -14px, 0px) rotate(1.8deg);
+  }
+}
+
+@keyframes cosmicDriftB {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0px) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-10px, 12px, 0px) rotate(-1.5deg);
+  }
+}
+
+@keyframes cosmicDriftC {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0px);
+  }
+  50% {
+    transform: translate3d(6px, 10px, 0px);
+  }
+}
+
+@keyframes twinkleLayer {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes meteorGlide {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-28deg);
+    opacity: 0;
+  }
+  6% {
+    opacity: 0.92;
+  }
+  22% {
+    transform: translate3d(-560px, 290px, 0) rotate(-28deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(-560px, 290px, 0) rotate(-28deg);
+    opacity: 0;
+  }
+}
+
+@keyframes satelliteOrbit {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0px) rotate(-6deg);
+  }
+  50% {
+    transform: translate3d(14px, -9px, 0px) rotate(4deg);
+  }
+}
+
+.animate-float {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+.animate-drift-a {
+  animation: cosmicDriftA 11s ease-in-out infinite;
+}
+
+.animate-drift-b {
+  animation: cosmicDriftB 14s ease-in-out infinite;
+}
+
+.animate-drift-c {
+  animation: cosmicDriftC 9s ease-in-out infinite;
+}
+
+.animate-twinkle {
+  animation: twinkleLayer 5.5s ease-in-out infinite;
+}
+
+.animate-twinkle-alt {
+  animation: twinkleLayer 7.5s ease-in-out infinite 2.2s;
+}
+
+.animate-meteor {
+  opacity: 0;
+  transform: rotate(-28deg);
+  animation: meteorGlide 13s cubic-bezier(0.2, 0.7, 0.4, 1) infinite;
+}
+
+.animate-meteor-delayed {
+  opacity: 0;
+  transform: rotate(-28deg);
+  animation: meteorGlide 17s cubic-bezier(0.2, 0.7, 0.4, 1) infinite 6.5s;
+}
+
+.animate-satellite {
+  animation: satelliteOrbit 10s ease-in-out infinite;
+}
+
+/* Honor OS reduced-motion setting or explicit user toggle */
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-drift-a,
+  .animate-drift-b,
+  .animate-drift-c,
+  .animate-twinkle,
+  .animate-twinkle-alt,
+  .animate-meteor,
+  .animate-meteor-delayed,
+  .animate-satellite {
+    animation: none !important;
+  }
+}
+
+.reduce-motion-active .animate-float,
+.reduce-motion-active .animate-drift-a,
+.reduce-motion-active .animate-drift-b,
+.reduce-motion-active .animate-drift-c,
+.reduce-motion-active .animate-twinkle,
+.reduce-motion-active .animate-twinkle-alt,
+.reduce-motion-active .animate-meteor,
+.reduce-motion-active .animate-meteor-delayed,
+.reduce-motion-active .animate-satellite {
+  animation: none !important;
+}
+
+.reduce-motion-active .animate-meteor,
+.reduce-motion-active .animate-meteor-delayed {
+  display: none;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #040714;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #06b6d4;
+}
